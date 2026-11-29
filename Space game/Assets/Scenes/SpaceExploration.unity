@@ -1471,14 +1471,14 @@ MonoBehaviour:
   areaName: Alien Forest
   areaNameText: {fileID: 1960675218}
   displayDuration: 3
-  skyboxMaterial: {fileID: 2100000, guid: 63abed11a09300e418c5182ee8d9d87e, type: 2}
+  skyboxMaterial: {fileID: 2100000, guid: d6dc313b7ca2fd2419a3ca6726fbebff, type: 2}
   useFog: 1
-  fogColor: {r: 0.101960786, g: 0.21960784, b: 0.21960784, a: 1}
-  fogDensity: 0.021
+  fogColor: {r: 0.85882354, g: 0.61960787, b: 0.47843137, a: 1}
+  fogDensity: 0.0084
   directionalLight: {fileID: 94041519}
-  lightColor: {r: 0.61960787, g: 0.81960785, b: 0.78039217, a: 1}
-  lightIntensity: 0.8
-  ambientColor: {r: 0.2, g: 0.32156864, b: 0.36078432, a: 1}
+  lightColor: {r: 1, g: 0.78039217, b: 0.54901963, a: 1}
+  lightIntensity: 1.25
+  ambientColor: {r: 0.61960787, g: 0.5019608, b: 0.54901963, a: 1}
 --- !u!65 &87452093
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2254,14 +2254,14 @@ MonoBehaviour:
   areaName: Ancient Ruins
   areaNameText: {fileID: 1960675218}
   displayDuration: 3
-  skyboxMaterial: {fileID: 2100000, guid: 847fcdc6af5e32c49a1fcd26d7226433, type: 2}
+  skyboxMaterial: {fileID: 2100000, guid: d6dc313b7ca2fd2419a3ca6726fbebff, type: 2}
   useFog: 1
-  fogColor: {r: 0.7019608, g: 0.64705884, b: 0.5882353, a: 1}
-  fogDensity: 0.011
+  fogColor: {r: 0.85882354, g: 0.61960787, b: 0.47843137, a: 1}
+  fogDensity: 0.0084
   directionalLight: {fileID: 94041519}
-  lightColor: {r: 1, g: 0.8784314, b: 0.6901961, a: 1}
-  lightIntensity: 1.1
-  ambientColor: {r: 0.5411765, g: 0.5176471, b: 0.5647059, a: 1}
+  lightColor: {r: 1, g: 0.78039217, b: 0.54901963, a: 1}
+  lightIntensity: 1.25
+  ambientColor: {r: 0.61960787, g: 0.5019608, b: 0.54901963, a: 1}
 --- !u!65 &142110324
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4268,14 +4268,14 @@ MonoBehaviour:
   areaName: Sandy Dunes
   areaNameText: {fileID: 1960675218}
   displayDuration: 3
-  skyboxMaterial: {fileID: 2100000, guid: f3b2971efb1324fd5839da5c351580ed, type: 2}
+  skyboxMaterial: {fileID: 2100000, guid: d6dc313b7ca2fd2419a3ca6726fbebff, type: 2}
   useFog: 1
-  fogColor: {r: 0.9098039, g: 0.7254902, b: 0.54901963, a: 1}
-  fogDensity: 0.018
+  fogColor: {r: 0.85882354, g: 0.61960787, b: 0.47843137, a: 1}
+  fogDensity: 0.0084
   directionalLight: {fileID: 94041519}
-  lightColor: {r: 1, g: 0.8509804, b: 0.627451, a: 1}
-  lightIntensity: 1.2
-  ambientColor: {r: 0.8509804, g: 0.6392157, b: 0.4509804, a: 1}
+  lightColor: {r: 1, g: 0.78039217, b: 0.54901963, a: 1}
+  lightIntensity: 1.25
+  ambientColor: {r: 0.61960787, g: 0.5019608, b: 0.54901963, a: 1}
 --- !u!65 &340932058
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -7293,14 +7293,14 @@ MonoBehaviour:
   areaName: Survivor Camp
   areaNameText: {fileID: 1960675218}
   displayDuration: 3
-  skyboxMaterial: {fileID: 2100000, guid: 63abed11a09300e418c5182ee8d9d87e, type: 2}
+  skyboxMaterial: {fileID: 2100000, guid: d6dc313b7ca2fd2419a3ca6726fbebff, type: 2}
   useFog: 1
-  fogColor: {r: 0.12156863, g: 0.2509804, b: 0.2509804, a: 1}
-  fogDensity: 0.014
+  fogColor: {r: 0.85882354, g: 0.61960787, b: 0.47843137, a: 1}
+  fogDensity: 0.0084
   directionalLight: {fileID: 94041519}
-  lightColor: {r: 0.7882353, g: 0.8509804, b: 0.74509805, a: 1}
-  lightIntensity: 0.95
-  ambientColor: {r: 0.23529412, g: 0.36078432, b: 0.3764706, a: 1}
+  lightColor: {r: 1, g: 0.78039217, b: 0.54901963, a: 1}
+  lightIntensity: 1.25
+  ambientColor: {r: 0.61960787, g: 0.5019608, b: 0.54901963, a: 1}
 --- !u!65 &557815060
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -8969,14 +8969,14 @@ MonoBehaviour:
   areaName: Wreckage Site
   areaNameText: {fileID: 1960675218}
   displayDuration: 3
-  skyboxMaterial: {fileID: 2100000, guid: c604f3951b4c44cd78dcd2f49f5e7e58, type: 2}
+  skyboxMaterial: {fileID: 2100000, guid: d6dc313b7ca2fd2419a3ca6726fbebff, type: 2}
   useFog: 1
-  fogColor: {r: 0.5019608, g: 0.5019608, b: 0.5019608, a: 1}
-  fogDensity: 0.01
+  fogColor: {r: 0.85882354, g: 0.61960787, b: 0.47843137, a: 1}
+  fogDensity: 0.0084
   directionalLight: {fileID: 94041519}
-  lightColor: {r: 1, g: 0.95686275, b: 0.8392157, a: 1}
-  lightIntensity: 1
-  ambientColor: {r: 0.21176471, g: 0.22745098, b: 0.25882354, a: 1}
+  lightColor: {r: 1, g: 0.78039217, b: 0.54901963, a: 1}
+  lightIntensity: 1.25
+  ambientColor: {r: 0.61960787, g: 0.5019608, b: 0.54901963, a: 1}
 --- !u!65 &682496443
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -23356,14 +23356,14 @@ MonoBehaviour:
   areaName: Rocky Ridge
   areaNameText: {fileID: 1960675218}
   displayDuration: 3
-  skyboxMaterial: {fileID: 2100000, guid: b622f3180d79a4e70a2728daf28e6e80, type: 2}
+  skyboxMaterial: {fileID: 2100000, guid: d6dc313b7ca2fd2419a3ca6726fbebff, type: 2}
   useFog: 1
-  fogColor: {r: 0.56078434, g: 0.6392157, b: 0.7019608, a: 1}
-  fogDensity: 0.02
+  fogColor: {r: 0.85882354, g: 0.61960787, b: 0.47843137, a: 1}
+  fogDensity: 0.0084
   directionalLight: {fileID: 94041519}
-  lightColor: {r: 0.8392157, g: 0.89411765, b: 0.9411765, a: 1}
-  lightIntensity: 0.9
-  ambientColor: {r: 0.41960785, g: 0.4901961, b: 0.54901963, a: 1}
+  lightColor: {r: 1, g: 0.78039217, b: 0.54901963, a: 1}
+  lightIntensity: 1.25
+  ambientColor: {r: 0.61960787, g: 0.5019608, b: 0.54901963, a: 1}
 --- !u!65 &1582204679
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -29315,14 +29315,14 @@ MonoBehaviour:
   areaName: Hilly Highlands
   areaNameText: {fileID: 1960675218}
   displayDuration: 3
-  skyboxMaterial: {fileID: 2100000, guid: d3a6a1c676109418cab1aa5739c55fd2, type: 2}
+  skyboxMaterial: {fileID: 2100000, guid: d6dc313b7ca2fd2419a3ca6726fbebff, type: 2}
   useFog: 1
-  fogColor: {r: 0.74509805, g: 0.9098039, b: 0.80784315, a: 1}
-  fogDensity: 0.012
+  fogColor: {r: 0.85882354, g: 0.61960787, b: 0.47843137, a: 1}
+  fogDensity: 0.0084
   directionalLight: {fileID: 94041519}
-  lightColor: {r: 1, g: 0.95686275, b: 0.8392157, a: 1}
-  lightIntensity: 1.15
-  ambientColor: {r: 0.62352943, g: 0.8392157, b: 0.72156864, a: 1}
+  lightColor: {r: 1, g: 0.78039217, b: 0.54901963, a: 1}
+  lightIntensity: 1.25
+  ambientColor: {r: 0.61960787, g: 0.5019608, b: 0.54901963, a: 1}
 --- !u!65 &1893329577
 BoxCollider:
   m_ObjectHideFlags: 0
