@@ -17,5 +17,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/SurvivorCamp_Environment.unity
     guid: 367cce12b908ec4408d2af37ab7cfd92
+  - enabled: 1
+    path: Assets/Scenes/AncientRuins_Environment.unity
+    guid: c3888da6628b4e74382d3c34902cb436
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0
