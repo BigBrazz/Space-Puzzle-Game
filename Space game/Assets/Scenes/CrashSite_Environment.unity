@@ -2726,9 +2726,6 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 6d2316d770e9dbf458cf54aef5904e98, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 221698616}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 6d2316d770e9dbf458cf54aef5904e98, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 221698615}
   m_SourcePrefab: {fileID: 100100000, guid: 6d2316d770e9dbf458cf54aef5904e98, type: 3}
 --- !u!4 &221698613 stripped
@@ -2762,19 +2759,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.0346, y: 0.008006214, z: 0.027599996}
   m_Center: {x: 0, y: 0, z: 0.013799998}
---- !u!114 &221698616
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 221698614}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 26b6dae4202974dd1915e23d799a9870, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  part: {fileID: 0}
 --- !u!1001 &228842168
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3126,7 +3110,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2, y: 75, z: 19}
+  m_Size: {x: 5, y: 75, z: 19}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &273269453
 PrefabInstance:
@@ -10999,6 +10983,11 @@ MonoBehaviour:
   cameraHolder: {fileID: 653334617}
   standingCameraHeight: 0.2
   crouchingCameraHeight: -0.3
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  groundCheckDistance: 0.12
+  maxSlopeAngle: 50
 --- !u!54 &910496079
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -11025,7 +11014,7 @@ Rigidbody:
   m_IsKinematic: 0
   m_Interpolate: 0
   m_Constraints: 112
-  m_CollisionDetection: 0
+  m_CollisionDetection: 2
 --- !u!136 &910496080
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -13927,7 +13916,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2, y: 75, z: 24}
+  m_Size: {x: 5, y: 75, z: 24}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &1136096378
 PrefabInstance:
@@ -16406,9 +16395,6 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 54536f837d658e341a12024ae3edf2dc, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1311480130}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 54536f837d658e341a12024ae3edf2dc, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 1311480129}
   m_SourcePrefab: {fileID: 100100000, guid: 54536f837d658e341a12024ae3edf2dc, type: 3}
 --- !u!4 &1311480127 stripped
@@ -16442,19 +16428,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.028799996, y: 0.024046408, z: 0.014499999}
   m_Center: {x: 0, y: 0, z: 0.0072499993}
---- !u!114 &1311480130
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1311480128}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 26b6dae4202974dd1915e23d799a9870, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  part: {fileID: 0}
 --- !u!1001 &1314531244
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18615,7 +18588,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2, y: 75, z: 40}
+  m_Size: {x: 5, y: 75, z: 40}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &1547953087
 PrefabInstance:
@@ -23059,7 +23032,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2, y: 75, z: 69}
+  m_Size: {x: 5, y: 75, z: 69}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &1866008120
 PrefabInstance:
@@ -24252,7 +24225,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2, y: 75, z: 70}
+  m_Size: {x: 5, y: 75, z: 70}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1954663931
 GameObject:
@@ -24433,9 +24406,6 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5497061d20f14b2499d1458e9d49f897, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1966337948}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5497061d20f14b2499d1458e9d49f897, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 1966337947}
   m_SourcePrefab: {fileID: 100100000, guid: 5497061d20f14b2499d1458e9d49f897, type: 3}
 --- !u!4 &1966337945 stripped
@@ -24469,19 +24439,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.027599998, y: 0.017649995, z: 0.022549994}
   m_Center: {x: 0, y: 0, z: 0.011274997}
---- !u!114 &1966337948
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1966337946}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 26b6dae4202974dd1915e23d799a9870, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  part: {fileID: 0}
 --- !u!1001 &1966388435
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -24856,7 +24813,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2, y: 75, z: 70}
+  m_Size: {x: 5, y: 75, z: 70}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &1982639957
 PrefabInstance:
@@ -25682,7 +25639,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2, y: 75, z: 40}
+  m_Size: {x: 5, y: 75, z: 40}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &2028293584
 GameObject:
