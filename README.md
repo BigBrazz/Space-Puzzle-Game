@@ -28,7 +28,7 @@ Your spaceship has crashed on an unknown planet. To escape, you must explore the
 
 - Bryan Thierry Mendes Da Costa (BigBrazz)
 - Tahmeed Imaad Ahmed (zerostackdev)
-- Salman (kroen77)
+- Salman Sendi (kroen77)
 - Hasan Warraich (Hasan-xarraich)
 
 ## Third-party / AI usage
