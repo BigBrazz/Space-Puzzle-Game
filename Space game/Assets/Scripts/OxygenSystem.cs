@@ -1,25 +1,22 @@
 using UnityEngine;
-using TMPro;
-using UnityEngine.SceneManagement;
 
 public class OxygenSystem : MonoBehaviour
 {
     [SerializeField] private float maxOxygen = 100f;
-    [SerializeField] private float oxygenDrainPerSecond = 1f;
-    [SerializeField] private TMP_Text oxygenText;
-    [SerializeField] private GameObject gameOverPanel;
-    [SerializeField] private GameObject winPanel;
+    [Tooltip("Oxygen lost per second on Easy.")]
+    [SerializeField] private float easyDrainPerSecond = 0.5f;
+    [Tooltip("Oxygen lost per second on Hard.")]
+    [SerializeField] private float hardDrainPerSecond = 1f;
 
     private float currentOxygen;
-    private bool gameEnded = false;
+    private bool gameEnded;
+
+    private float DrainPerSecond =>
+        GameSettings.CurrentDifficulty == Difficulty.Hard ? hardDrainPerSecond : easyDrainPerSecond;
 
     private void Start()
     {
         currentOxygen = maxOxygen;
-        if (gameOverPanel != null)
-            gameOverPanel.SetActive(false);
-        if (winPanel != null)
-            winPanel.SetActive(false);
         UpdateOxygenUI();
     }
 
@@ -28,14 +25,11 @@ public class OxygenSystem : MonoBehaviour
         if (gameEnded)
             return;
 
-        currentOxygen -= oxygenDrainPerSecond * Time.deltaTime;
-        currentOxygen = Mathf.Max(currentOxygen, 0f);
-
+        currentOxygen = Mathf.Max(currentOxygen - DrainPerSecond * Time.deltaTime, 0f);
         UpdateOxygenUI();
+
         if (currentOxygen <= 0f)
-        {
-            GameOver();
-        }
+            GameOver("Your oxygen ran out.");
     }
 
     // returns false if oxygen is already full or the game is over
@@ -51,25 +45,18 @@ public class OxygenSystem : MonoBehaviour
 
     private void UpdateOxygenUI()
     {
-        if (oxygenText != null)
-        {
-            oxygenText.text = "Oxygen: "
-                + Mathf.CeilToInt(currentOxygen) + "%";
-        }
+        if (GameUI.Instance != null)
+            GameUI.Instance.SetOxygen(currentOxygen, maxOxygen);
     }
 
-    public void GameOver()
+    public void GameOver(string reason)
     {
         if (gameEnded)
             return;
 
         gameEnded = true;
-        if (gameOverPanel != null)
-            gameOverPanel.SetActive(true);
-
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-        Time.timeScale = 0f;
+        if (GameUI.Instance != null)
+            GameUI.Instance.ShowGameOver(reason);
     }
 
     public void WinGame()
@@ -78,22 +65,7 @@ public class OxygenSystem : MonoBehaviour
             return;
 
         gameEnded = true;
-        if (winPanel != null)
-            winPanel.SetActive(true);
-
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-        Time.timeScale = 0f;
-    }
-
-    public void RestartGame()
-    {
-        Time.timeScale = 1f;
-        PartsCounter counter = FindObjectOfType<PartsCounter>();
-        if (counter != null)
-        {
-            counter.ResetPartsCounter();
-        }
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        if (GameUI.Instance != null)
+            GameUI.Instance.ShowWin();
     }
 }

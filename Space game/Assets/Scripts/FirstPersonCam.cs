@@ -9,16 +9,12 @@ public class FirstPersonCam : MonoBehaviour
 
     private float verticalRotation = 0f;
 
-    // Start is called before the first frame update
-    private void Start()
-    {
-        Cursor.lockState = CursorLockMode.Locked; 
-        Cursor.visible = false;
-    }
-
     // Update is called once per frame
     private void Update()
     {
+        if (!GameUI.IsPlaying)
+            return;
+
         float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity * Time.deltaTime;
         float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity * Time.deltaTime; 
         playerBody.Rotate(Vector3.up * mouseX); 

@@ -1,11 +1,8 @@
 using UnityEngine;
-using UnityEngine.UI;
 
 public class AreaZone : MonoBehaviour
 {
     [SerializeField] private string areaName = "Unknown Area";
-    [SerializeField] private Text areaNameText;
-    [SerializeField] private float displayDuration = 3f;
 
     [Header("Environment")]
     [SerializeField] private Material skyboxMaterial;
@@ -17,34 +14,13 @@ public class AreaZone : MonoBehaviour
     [SerializeField] private float lightIntensity = 1f;
     [SerializeField] private Color ambientColor = Color.gray;
 
-    private float hideTimer = 0f;
-    private bool showing = false;
-
-    private void Update()
-    {
-        if (!showing || areaNameText == null)
-            return;
-
-        hideTimer -= Time.deltaTime;
-        if (hideTimer <= 0f)
-        {
-            showing = false;
-            areaNameText.gameObject.SetActive(false);
-        }
-    }
-
     private void OnTriggerEnter(Collider other)
     {
         if (!other.CompareTag("Player"))
             return;
 
-        if (areaNameText != null)
-        {
-            areaNameText.text = areaName;
-            areaNameText.gameObject.SetActive(true);
-            showing = true;
-            hideTimer = displayDuration;
-        }
+        if (GameUI.Instance != null)
+            GameUI.Instance.ShowAreaName(areaName);
 
         ApplyEnvironment();
     }

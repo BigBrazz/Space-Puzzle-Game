@@ -29,6 +29,6 @@ public class NPCCatchPlayer : MonoBehaviour
 
         hasCaughtPlayer = true;
         Debug.Log("Player was caught by a creature!");
-        oxygenSystem.GameOver();
+        oxygenSystem.GameOver("A creature caught you.");
     }
 }

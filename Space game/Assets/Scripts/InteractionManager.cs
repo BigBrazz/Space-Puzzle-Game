@@ -21,7 +21,7 @@ public class InteractionManager : MonoBehaviour
 
     private void Update()
     {
-        if (dialogueOpen) return;
+        if (dialogueOpen || !GameUI.IsPlaying) return;
         
         Interactable nearest = FindNearestInteractable();
 

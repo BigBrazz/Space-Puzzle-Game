@@ -15766,7 +15766,6 @@ GameObject:
   - component: {fileID: 1269477167}
   - component: {fileID: 1269477170}
   - component: {fileID: 1269477169}
-  - component: {fileID: 1269477168}
   m_Layer: 5
   m_Name: ObjectiveText
   m_TagString: Untagged
@@ -15793,19 +15792,6 @@ RectTransform:
   m_AnchoredPosition: {x: 30, y: -30}
   m_SizeDelta: {x: 900, y: 300}
   m_Pivot: {x: 0, y: 1}
---- !u!114 &1269477168
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1269477166}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a86977dd6b44042b1b5aacfb26efad7b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PartsCounter
-  objectiveText: {fileID: 1269477169}
 --- !u!114 &1269477169
 MonoBehaviour:
   m_ObjectHideFlags: 0

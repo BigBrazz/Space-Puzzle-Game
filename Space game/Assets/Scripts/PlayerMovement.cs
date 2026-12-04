@@ -36,6 +36,13 @@ public class PlayerMoverment : MonoBehaviour
 
     private void Update()
     {
+        if (!GameUI.IsPlaying)
+        {
+            moveDirection = Vector3.zero;
+            jumpQueued = false;
+            return;
+        }
+
         // Only a real floor under the feet counts - touching a wall or any other object does not.
         isGrounded = CheckGrounded();
 
