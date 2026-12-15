@@ -110,9 +110,9 @@ public class NPCQuest : MonoBehaviour
             reward = ItemDatabase.Instance.Find("thruster_assembly") as SpaceshipPartData;
         }
 
-        if (reward != null)
+        if (reward != null && inventory.AddToInventory(reward))
         {
-            inventory.AddToInventory(reward);
+            AudioManager.Play(Sfx.PartPickup);
         }
 
         ShowDialogue(rewardLine);
@@ -130,6 +130,7 @@ public class NPCQuest : MonoBehaviour
 
     private void ShowDialogue(string message)
     {
+        AudioManager.Play(Sfx.Dialogue);
         dialoguePanel.SetActive(true);
         dialogueText.text = message;
     }

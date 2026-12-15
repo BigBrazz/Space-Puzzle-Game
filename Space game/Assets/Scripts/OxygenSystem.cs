@@ -8,8 +8,14 @@ public class OxygenSystem : MonoBehaviour
     [Tooltip("Oxygen lost per second on Hard.")]
     [SerializeField] private float hardDrainPerSecond = 1f;
 
+    [Header("Low Oxygen Alarm")]
+    [Tooltip("Alarm beeps below this percentage of oxygen.")]
+    [SerializeField, Range(0f, 100f)] private float alarmBelowPercent = 20f;
+    [SerializeField] private float alarmInterval = 2.5f;
+
     private float currentOxygen;
     private bool gameEnded;
+    private float alarmTimer;
 
     private float DrainPerSecond =>
         GameSettings.CurrentDifficulty == Difficulty.Hard ? hardDrainPerSecond : easyDrainPerSecond;
@@ -27,9 +33,26 @@ public class OxygenSystem : MonoBehaviour
 
         currentOxygen = Mathf.Max(currentOxygen - DrainPerSecond * Time.deltaTime, 0f);
         UpdateOxygenUI();
+        UpdateAlarm();
 
         if (currentOxygen <= 0f)
             GameOver("Your oxygen ran out.");
+    }
+
+    private void UpdateAlarm()
+    {
+        if (currentOxygen / maxOxygen * 100f > alarmBelowPercent)
+        {
+            alarmTimer = 0f;
+            return;
+        }
+
+        alarmTimer -= Time.deltaTime;
+        if (alarmTimer <= 0f)
+        {
+            AudioManager.Play(Sfx.OxygenWarning, 0.7f);
+            alarmTimer = alarmInterval;
+        }
     }
 
     // returns false if oxygen is already full or the game is over

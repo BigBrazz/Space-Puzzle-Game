@@ -22,6 +22,7 @@ public class QuestItemPickup : MonoBehaviour
 
         if (inventory.AddToInventory(item))
         {
+            AudioManager.Play(Sfx.ItemPickup);
             Destroy(gameObject);
         }
     }

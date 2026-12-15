@@ -55,6 +55,7 @@ public class SpaceShipParts : MonoBehaviour
             return;
 
         collected = true;
+        AudioManager.Play(Sfx.PartPickup);
 
         Debug.Log("Picked up " + partToGive.ItemName + ". Spaceship parts collected: " + partsCollected + "/" + totalParts);
 

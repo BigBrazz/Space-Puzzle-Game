@@ -53,7 +53,9 @@ public class GameUI : MonoBehaviour
     private GameObject startMenu;
     private GameObject pauseMenu;
     private GameObject controlsScreen;
+    private GameObject optionsScreen;
     private GameObject endScreen;
+    private GameObject openSubScreen;
 
     private TMP_Text objectiveText;
     private TMP_Text objectiveProgress;
@@ -62,6 +64,7 @@ public class GameUI : MonoBehaviour
     private Image oxygenFillImage;
     private TMP_Text hudDifficulty;
     private CanvasGroup areaBanner;
+    private TMP_Text areaHeader;
     private TMP_Text areaText;
     private Coroutine areaRoutine;
 
@@ -69,6 +72,13 @@ public class GameUI : MonoBehaviour
     private Button hardButton;
     private TMP_Text difficultyHint;
     private TMP_Text pauseDifficulty;
+
+    private Button musicSwitch;
+    private Slider musicSlider;
+    private TMP_Text musicValue;
+    private Button sfxSwitch;
+    private Slider sfxSlider;
+    private TMP_Text sfxValue;
 
     private TMP_Text endTitle;
     private TMP_Text endMessage;
@@ -128,20 +138,35 @@ public class GameUI : MonoBehaviour
 
     public void ShowAreaName(string areaName)
     {
-        areaText.text = areaName.ToUpperInvariant();
-        if (areaRoutine != null)
-            StopCoroutine(areaRoutine);
-        areaRoutine = StartCoroutine(FadeAreaBanner());
+        AudioManager.Play(Sfx.AreaEnter, 0.8f);
+        ShowBanner("ENTERING", areaName);
+    }
+
+    // Short messages from the world, e.g. "Bridge repaired!", shown in the same banner without the "Entering" header.
+    public void ShowNotice(string message)
+    {
+        ShowBanner("", message);
     }
 
     public void ShowGameOver(string reason)
     {
+        AudioManager.Play(Sfx.GameOver);
         ShowEndScreen("GAME OVER", reason, UIFactory.DangerColor);
     }
 
     public void ShowWin()
     {
+        AudioManager.Play(Sfx.Victory);
         ShowEndScreen("YOU ESCAPED!", "You repaired the ship and escaped the planet.", UIFactory.AccentColor);
+    }
+
+    private void ShowBanner(string header, string text)
+    {
+        areaHeader.text = header;
+        areaText.text = text.ToUpperInvariant();
+        if (areaRoutine != null)
+            StopCoroutine(areaRoutine);
+        areaRoutine = StartCoroutine(FadeAreaBanner());
     }
 
     // ---------------------------------------------------------------- State changes
@@ -159,7 +184,9 @@ public class GameUI : MonoBehaviour
         startMenu.SetActive(next == State.Menu);
         pauseMenu.SetActive(next == State.Paused);
         endScreen.SetActive(next == State.Ended);
-        controlsScreen.SetActive(false);
+        CloseSubScreen();
+
+        AudioManager.SetMusicDucked(next == State.Paused);
 
         // Stops a clicked button staying selected and reacting to Space/Enter later.
         if (EventSystem.current != null)
@@ -171,6 +198,7 @@ public class GameUI : MonoBehaviour
         menuCamera = MenuCamera.Create(crashSiteObjectName);
         RefreshDifficulty();
         SetState(State.Menu);
+        AudioManager.PlayMusic(Music.Menu);
     }
 
     private void StartGame()
@@ -180,6 +208,7 @@ public class GameUI : MonoBehaviour
 
         RefreshDifficulty();
         SetState(State.Playing);
+        AudioManager.PlayMusic(Music.Gameplay);
     }
 
     private void Pause()
@@ -194,9 +223,9 @@ public class GameUI : MonoBehaviour
 
     private void HandleEscape()
     {
-        if (controlsScreen.activeSelf)
+        if (openSubScreen != null)
         {
-            ShowControls(false);
+            CloseSubScreen();
             return;
         }
 
@@ -206,12 +235,34 @@ public class GameUI : MonoBehaviour
             Resume();
     }
 
-    private void ShowControls(bool show)
+    // Controls and Options open on top of the start or pause menu, which hides until they close.
+    private void OpenSubScreen(GameObject screen)
     {
-        controlsScreen.SetActive(show);
-        GameObject screenBehind = state == State.Menu ? startMenu : pauseMenu;
-        screenBehind.SetActive(!show);
+        CloseSubScreen();
+        openSubScreen = screen;
+        screen.SetActive(true);
+        MenuBehindSubScreens.SetActive(false);
+
+        if (screen == optionsScreen)
+            RefreshAudioOptions();
     }
+
+    private void CloseSubScreen()
+    {
+        if (openSubScreen == null)
+            return;
+
+        if (openSubScreen == optionsScreen)
+            GameSettings.Save();
+
+        openSubScreen.SetActive(false);
+        openSubScreen = null;
+
+        if (state == State.Menu || state == State.Paused)
+            MenuBehindSubScreens.SetActive(true);
+    }
+
+    private GameObject MenuBehindSubScreens => state == State.Menu ? startMenu : pauseMenu;
 
     private void ShowEndScreen(string title, string message, Color titleColor)
     {
@@ -224,6 +275,7 @@ public class GameUI : MonoBehaviour
         endStats.text = "Difficulty: " + GameSettings.CurrentDifficulty
             + "     Oxygen left: " + Mathf.CeilToInt(oxygenFraction * 100f) + "%";
         SetState(State.Ended);
+        AudioManager.PlayMusic(Music.None);
     }
 
     private void SetDifficulty(Difficulty difficulty)
@@ -243,6 +295,64 @@ public class GameUI : MonoBehaviour
             : "Oxygen drains much faster. Every tank counts.";
         hudDifficulty.text = difficulty.ToString().ToUpperInvariant();
         pauseDifficulty.text = "Difficulty: " + difficulty;
+    }
+
+    private void ToggleMusic()
+    {
+        GameSettings.MusicOn = !GameSettings.MusicOn;
+        RefreshAudioOptions();
+    }
+
+    private void ToggleSfx()
+    {
+        GameSettings.SfxOn = !GameSettings.SfxOn;
+        RefreshAudioOptions();
+    }
+
+    // Unity's Slider also reports its current value when it first draws in the Editor, so ignore non-changes.
+    private void SetMusicVolume(float volume)
+    {
+        if (Mathf.Approximately(volume, GameSettings.MusicVolume))
+            return;
+
+        GameSettings.MusicVolume = volume;
+        musicValue.text = Percent(volume);
+    }
+
+    private void SetSfxVolume(float volume)
+    {
+        if (Mathf.Approximately(volume, GameSettings.SfxVolume))
+            return;
+
+        GameSettings.SfxVolume = volume;
+        sfxValue.text = Percent(volume);
+
+        // Lets the player hear the new level while dragging.
+        AudioManager.Play(Sfx.UIClick, 1f, 0.12f);
+    }
+
+    private void RefreshAudioOptions()
+    {
+        RefreshAudioRow(musicSwitch, musicSlider, musicValue, GameSettings.MusicOn, GameSettings.MusicVolume);
+        RefreshAudioRow(sfxSwitch, sfxSlider, sfxValue, GameSettings.SfxOn, GameSettings.SfxVolume);
+    }
+
+    private static void RefreshAudioRow(Button toggle, Slider slider, TMP_Text value, bool on, float volume)
+    {
+        UIFactory.SetButtonStyle(toggle, on);
+        toggle.GetComponentInChildren<TMP_Text>().text = on ? "ON" : "OFF";
+
+        slider.interactable = on;
+        slider.SetValueWithoutNotify(volume);
+        slider.fillRect.GetComponent<Image>().color = on ? UIFactory.AccentColor : UIFactory.WithAlpha(UIFactory.MutedColor, 0.4f);
+
+        value.text = Percent(volume);
+        value.color = on ? UIFactory.TextColor : UIFactory.MutedColor;
+    }
+
+    private static string Percent(float volume)
+    {
+        return Mathf.RoundToInt(volume * 100f) + "%";
     }
 
     private static void ReloadScene(bool skipMenu)
@@ -344,6 +454,7 @@ public class GameUI : MonoBehaviour
         BuildStartMenu();
         BuildPauseMenu();
         BuildControlsScreen();
+        BuildOptionsScreen();
         BuildEndScreen();
     }
 
@@ -406,8 +517,8 @@ public class GameUI : MonoBehaviour
         areaBanner.alpha = 0f;
         areaBanner.blocksRaycasts = false;
 
-        TMP_Text entering = UIFactory.CreateText("Entering", banner, "ENTERING", 18f, UIFactory.AccentColor, TextAlignmentOptions.Center, FontStyles.Bold, 12f);
-        UIFactory.Place(entering.rectTransform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1000f, 28f));
+        areaHeader = UIFactory.CreateText("Header", banner, "ENTERING", 18f, UIFactory.AccentColor, TextAlignmentOptions.Center, FontStyles.Bold, 12f);
+        UIFactory.Place(areaHeader.rectTransform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1000f, 28f));
 
         areaText = UIFactory.CreateText("Name", banner, "", 52f, UIFactory.TextColor, TextAlignmentOptions.Center, FontStyles.Bold, 10f);
         UIFactory.Place(areaText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(1000f, 66f));
@@ -438,14 +549,15 @@ public class GameUI : MonoBehaviour
         UIFactory.CreateSpacer(column, 36f);
 
         UIFactory.CreateText("Difficulty Label", column, "DIFFICULTY", 16f, UIFactory.AccentColor, style: FontStyles.Bold, spacing: 8f);
-        HorizontalLayoutGroup difficultyRow = UIFactory.CreateRow("Difficulty", column, 52f, 8f);
+        HorizontalLayoutGroup difficultyRow = UIFactory.CreateRow("Difficulty", column, 58f, 8f);
         easyButton = UIFactory.CreateButton(difficultyRow.transform, "Easy", () => SetDifficulty(Difficulty.Easy));
         hardButton = UIFactory.CreateButton(difficultyRow.transform, "Hard", () => SetDifficulty(Difficulty.Hard));
         difficultyHint = UIFactory.CreateText("Difficulty Hint", column, "", 18f, UIFactory.MutedColor);
         UIFactory.CreateSpacer(column, 24f);
 
         UIFactory.CreateButton(column, "Start Game", StartGame, primary: true);
-        UIFactory.CreateButton(column, "Controls", () => ShowControls(true));
+        UIFactory.CreateButton(column, "Options", () => OpenSubScreen(optionsScreen));
+        UIFactory.CreateButton(column, "Controls", () => OpenSubScreen(controlsScreen));
         UIFactory.CreateButton(column, "Quit", QuitGame);
     }
 
@@ -459,7 +571,8 @@ public class GameUI : MonoBehaviour
         UIFactory.CreateSpacer(card, 12f);
 
         UIFactory.CreateButton(card, "Resume", Resume, primary: true);
-        UIFactory.CreateButton(card, "Controls", () => ShowControls(true));
+        UIFactory.CreateButton(card, "Options", () => OpenSubScreen(optionsScreen));
+        UIFactory.CreateButton(card, "Controls", () => OpenSubScreen(controlsScreen));
         UIFactory.CreateButton(card, "Restart", () => ReloadScene(skipMenu: true));
         UIFactory.CreateButton(card, "Main Menu", () => ReloadScene(skipMenu: false));
         UIFactory.CreateButton(card, "Quit", QuitGame);
@@ -490,7 +603,44 @@ public class GameUI : MonoBehaviour
             "Your oxygen drains constantly. Pick up oxygen tanks to refill it, and keep away from the creatures.",
             18f, UIFactory.MutedColor, TextAlignmentOptions.Center);
         UIFactory.CreateSpacer(card, 6f);
-        UIFactory.CreateButton(card, "Back", () => ShowControls(false), primary: true);
+        UIFactory.CreateButton(card, "Back", CloseSubScreen, primary: true);
+    }
+
+    private void BuildOptionsScreen()
+    {
+        optionsScreen = CreateScreen("Options", dimBackground: true);
+        RectTransform card = UIFactory.CreateCard("Card", optionsScreen.transform, 680f);
+
+        UIFactory.CreateText("Title", card, "OPTIONS", 48f, UIFactory.TextColor, TextAlignmentOptions.Center, FontStyles.Bold, 14f);
+        UIFactory.CreateSpacer(card, 4f);
+        UIFactory.CreateText("Audio", card, "AUDIO", 16f, UIFactory.AccentColor, style: FontStyles.Bold, spacing: 8f);
+
+        BuildAudioRow(card, "Music", GameSettings.MusicVolume, ToggleMusic, SetMusicVolume, out musicSwitch, out musicSlider, out musicValue);
+        BuildAudioRow(card, "Sound Effects", GameSettings.SfxVolume, ToggleSfx, SetSfxVolume, out sfxSwitch, out sfxSlider, out sfxValue);
+
+        UIFactory.CreateSpacer(card, 10f);
+        UIFactory.CreateButton(card, "Back", CloseSubScreen, primary: true);
+    }
+
+    private static void BuildAudioRow(Transform parent, string label, float volume, UnityEngine.Events.UnityAction onToggle,
+        UnityEngine.Events.UnityAction<float> onVolume, out Button toggle, out Slider slider, out TMP_Text value)
+    {
+        HorizontalLayoutGroup row = UIFactory.CreateRow(label, parent, 68f, 20f);
+        row.padding = new RectOffset(22, 22, 0, 0);
+        row.childForceExpandWidth = false;
+        row.childForceExpandHeight = false;
+        Image background = row.gameObject.AddComponent<Image>();
+        background.color = new Color(1f, 1f, 1f, 0.05f);
+        background.raycastTarget = false;
+
+        TMP_Text labelText = UIFactory.CreateText("Label", row.transform, label, 22f, UIFactory.TextColor, TextAlignmentOptions.MidlineLeft);
+        UIFactory.SetWidth(labelText, 170f);
+
+        toggle = UIFactory.CreateSwitch(row.transform, onToggle);
+        slider = UIFactory.CreateSlider(row.transform, volume, onVolume);
+
+        value = UIFactory.CreateText("Value", row.transform, "", 20f, UIFactory.TextColor, TextAlignmentOptions.MidlineRight, FontStyles.Bold);
+        UIFactory.SetWidth(value, 62f);
     }
 
     private void BuildEndScreen()

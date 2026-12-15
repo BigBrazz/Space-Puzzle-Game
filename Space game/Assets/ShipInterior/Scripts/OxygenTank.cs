@@ -7,8 +7,6 @@ public class OxygenTank : MonoBehaviour
     [SerializeField] private float spinSpeed = 90f;
     [SerializeField] private float bobHeight = 0.15f;
     [SerializeField] private float bobSpeed = 2f;
-    [SerializeField] private AudioClip pickupSound;
-    [SerializeField] private float pickupVolume = 1f;
 
     private OxygenSystem oxygenSystem;
     private Vector3 startPosition;
@@ -44,8 +42,7 @@ public class OxygenTank : MonoBehaviour
 
         if (oxygenSystem.AddOxygen(oxygenAmount))
         {
-            if (pickupSound != null)
-                AudioSource.PlayClipAtPoint(pickupSound, transform.position, pickupVolume);
+            AudioManager.Play(Sfx.OxygenRefill);
 
             Destroy(gameObject);
         }

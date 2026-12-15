@@ -21,12 +21,22 @@ public class PlayerMoverment : MonoBehaviour
     [Tooltip("Surfaces steeper than this (walls, cliffs) do not count as ground.")]
     [SerializeField] private float maxSlopeAngle = 50f;
 
+    [Header("Sounds")]
+    [Tooltip("Seconds between footsteps when walking.")]
+    [SerializeField] private float stepInterval = 0.45f;
+    [Tooltip("Seconds between footsteps when crouching.")]
+    [SerializeField] private float crouchStepInterval = 0.7f;
+    [Tooltip("Time in the air before landing plays a sound.")]
+    [SerializeField] private float minAirTimeForLanding = 0.3f;
+
     private Rigidbody rb;
     private CapsuleCollider capsule;
     private Vector3 moveDirection;
     private bool isGrounded;
     private bool isCrouching;
     private bool jumpQueued;
+    private float stepTimer;
+    private float airTime;
 
     private void Start()
     {
@@ -44,6 +54,7 @@ public class PlayerMoverment : MonoBehaviour
         }
 
         // Only a real floor under the feet counts - touching a wall or any other object does not.
+        bool wasGrounded = isGrounded;
         isGrounded = CheckGrounded();
 
         float horizontal = Input.GetAxisRaw("Horizontal");
@@ -66,6 +77,38 @@ public class PlayerMoverment : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Space) && isGrounded)
         {
             jumpQueued = true;
+        }
+
+        UpdateSounds(wasGrounded);
+    }
+
+    private void UpdateSounds(bool wasGrounded)
+    {
+        if (!isGrounded)
+        {
+            airTime += Time.deltaTime;
+            return;
+        }
+
+        if (!wasGrounded && airTime >= minAirTimeForLanding)
+        {
+            AudioManager.Play(Sfx.Land, 0.8f);
+            stepTimer = stepInterval;
+        }
+        airTime = 0f;
+
+        if (moveDirection == Vector3.zero)
+        {
+            // Short delay so the first step lands just after starting to move.
+            stepTimer = 0.1f;
+            return;
+        }
+
+        stepTimer -= Time.deltaTime;
+        if (stepTimer <= 0f)
+        {
+            AudioManager.Play(Sfx.Footstep, isCrouching ? 0.35f : 0.7f);
+            stepTimer = isCrouching ? crouchStepInterval : stepInterval;
         }
     }
 
@@ -103,6 +146,8 @@ public class PlayerMoverment : MonoBehaviour
             Vector3 velocity = rb.velocity;
             velocity.y = jumpForce;
             rb.velocity = velocity;
+
+            AudioManager.Play(Sfx.Jump, 0.8f);
         }
     }
 }

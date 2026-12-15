@@ -17,6 +17,8 @@ public static class UIFactory
 
     private static readonly Color ButtonColor = new Color(1f, 1f, 1f, 0.07f);
 
+    private static Sprite circleSprite;
+
     public static RectTransform CreateRect(string name, Transform parent)
     {
         var go = new GameObject(name, typeof(RectTransform));
@@ -77,7 +79,9 @@ public static class UIFactory
         var button = background.gameObject.AddComponent<Button>();
         button.targetGraphic = background;
         button.navigation = new Navigation { mode = Navigation.Mode.None };
+        button.onClick.AddListener(() => AudioManager.Play(Sfx.UIClick));
         button.onClick.AddListener(onClick);
+        background.gameObject.AddComponent<UIButtonSounds>();
 
         TextMeshProUGUI label = CreateText("Label", background.transform, text.ToUpperInvariant(), 22f, TextColor,
             TextAlignmentOptions.Center, FontStyles.Bold, 6f);
@@ -103,6 +107,72 @@ public static class UIFactory
         var label = button.GetComponentInChildren<TextMeshProUGUI>();
         if (label != null)
             label.color = primary ? DarkTextColor : TextColor;
+    }
+
+    // A small ON/OFF button for settings rows.
+    public static Button CreateSwitch(Transform parent, UnityAction onClick)
+    {
+        Button button = CreateButton(parent, "On", onClick);
+        SetHeight(button, 40f);
+        SetWidth(button, 92f);
+        button.GetComponentInChildren<TextMeshProUGUI>().fontSize = 18f;
+        return button;
+    }
+
+    public static Slider CreateSlider(Transform parent, float value, UnityAction<float> onChanged)
+    {
+        // Invisible background so the whole row height can be clicked, not just the thin track.
+        Image hitArea = CreateImage("Slider", parent, Color.clear);
+        hitArea.raycastTarget = true;
+        RectTransform root = hitArea.rectTransform;
+        SetHeight(root, 40f);
+        root.GetComponent<LayoutElement>().flexibleWidth = 1f;
+
+        RectTransform track = CreateImage("Track", root, new Color(1f, 1f, 1f, 0.12f)).rectTransform;
+        CenterLine(track, 6f);
+
+        RectTransform fillArea = CreateRect("Fill Area", root);
+        CenterLine(fillArea, 6f);
+        Image fill = CreateImage("Fill", fillArea, AccentColor);
+        Stretch(fill.rectTransform);
+
+        // Inset by half the handle width so the handle stays on the track at 0% and 100%.
+        RectTransform handleArea = Stretch(CreateRect("Handle Area", root));
+        handleArea.offsetMin = new Vector2(11f, 0f);
+        handleArea.offsetMax = new Vector2(-11f, 0f);
+        Image handle = CreateImage("Handle", handleArea, Color.white);
+        handle.sprite = GetCircleSprite();
+        handle.rectTransform.sizeDelta = new Vector2(22f, -18f);
+
+        var slider = root.gameObject.AddComponent<Slider>();
+        slider.fillRect = fill.rectTransform;
+        slider.handleRect = handle.rectTransform;
+        slider.targetGraphic = handle;
+        slider.direction = Slider.Direction.LeftToRight;
+        slider.navigation = new Navigation { mode = Navigation.Mode.None };
+
+        ColorBlock colors = slider.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = AccentColor;
+        colors.pressedColor = AccentColor;
+        colors.selectedColor = Color.white;
+        colors.disabledColor = WithAlpha(MutedColor, 0.4f);
+        colors.fadeDuration = 0.08f;
+        slider.colors = colors;
+
+        slider.SetValueWithoutNotify(value);
+        slider.onValueChanged.AddListener(onChanged);
+        root.gameObject.AddComponent<UIButtonSounds>();
+        return slider;
+    }
+
+    private static void CenterLine(RectTransform rect, float thickness)
+    {
+        rect.anchorMin = new Vector2(0f, 0.5f);
+        rect.anchorMax = new Vector2(1f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = new Vector2(0f, thickness);
     }
 
     // A centred card that grows to fit its contents, with an accent strip along the top.
@@ -174,11 +244,48 @@ public static class UIFactory
 
     public static void SetHeight(Component target, float height)
     {
+        LayoutElement element = GetLayoutElement(target);
+        element.minHeight = height;
+        element.preferredHeight = height;
+    }
+
+    public static void SetWidth(Component target, float width)
+    {
+        LayoutElement element = GetLayoutElement(target);
+        element.minWidth = width;
+        element.preferredWidth = width;
+        element.flexibleWidth = 0f;
+    }
+
+    private static LayoutElement GetLayoutElement(Component target)
+    {
         var element = target.GetComponent<LayoutElement>();
         if (element == null)
             element = target.gameObject.AddComponent<LayoutElement>();
-        element.minHeight = height;
-        element.preferredHeight = height;
+        return element;
+    }
+
+    // Anti-aliased white circle, generated once, used for slider handles.
+    private static Sprite GetCircleSprite()
+    {
+        if (circleSprite != null)
+            return circleSprite;
+
+        const int size = 64;
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        float radius = size / 2f - 1f;
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float distance = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(size / 2f, size / 2f));
+                texture.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(radius - distance + 0.5f)));
+            }
+        }
+        texture.Apply();
+
+        circleSprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+        return circleSprite;
     }
 
     // Dark on the left fading to clear on the right, so menu text stays readable over the scene.

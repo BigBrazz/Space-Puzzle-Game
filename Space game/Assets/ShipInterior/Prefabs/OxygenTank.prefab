@@ -72,8 +72,6 @@ MonoBehaviour:
   spinSpeed: 90
   bobHeight: 0.15
   bobSpeed: 2
-  pickupSound: {fileID: 0}
-  pickupVolume: 1
 --- !u!1 &7300000000000000101
 GameObject:
   m_ObjectHideFlags: 0

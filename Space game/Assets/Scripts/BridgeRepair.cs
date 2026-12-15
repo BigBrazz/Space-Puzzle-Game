@@ -4,9 +4,8 @@ using UnityEngine.Events;
 // Attach next to an Interactable component on a broken bridge object.
 // Wire the Interactable's "On Triggered" event to this script's Repair method.
 //
-// Feedback is shown through GameUI's area-name banner (GameUI.Instance.ShowAreaName),
-// the same way AreaZone reports entering a new area - this keeps BridgeRepair usable
-// in any scene without needing its own dialogue UI wired up.
+// Feedback is shown through GameUI's banner (GameUI.Instance.ShowNotice), so BridgeRepair
+// works in any scene without needing its own dialogue UI wired up.
 public class BridgeRepair : MonoBehaviour
 {
     [Header("Repair Requirement")]
@@ -54,6 +53,7 @@ public class BridgeRepair : MonoBehaviour
                 ? inventory.GetItemCount(requiredItem.Key)
                 : 0;
             int missing = Mathf.Max(0, requiredAmount - have);
+            AudioManager.Play(Sfx.Error);
             ShowMessage(string.Format(missingLine, missing, itemLabel));
             return;
         }
@@ -69,6 +69,7 @@ public class BridgeRepair : MonoBehaviour
         if (repairedVisual != null) repairedVisual.SetActive(true);
         if (blockingCollider != null) blockingCollider.enabled = false;
 
+        AudioManager.Play(Sfx.BridgeRepair);
         ShowMessage(repairedLine);
         onRepaired?.Invoke();
     }
@@ -77,7 +78,7 @@ public class BridgeRepair : MonoBehaviour
     {
         if (GameUI.Instance != null)
         {
-            GameUI.Instance.ShowAreaName(message);
+            GameUI.Instance.ShowNotice(message);
         }
         else
         {

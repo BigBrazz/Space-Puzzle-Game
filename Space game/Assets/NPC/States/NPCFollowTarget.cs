@@ -20,6 +20,9 @@ public class NPCFollowTarget : NPCStateInterface
             npc.ChangeState(new NPCIdleState(npc));
             return;
         }
+
+        // Cooldown so a creature hovering at the edge of its detection range doesn't growl constantly.
+        AudioManager.PlayAt(Sfx.CreatureAlert, npc.transform.position, 1f, 6f);
     }
 
     public void Update()
