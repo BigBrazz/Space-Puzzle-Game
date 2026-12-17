@@ -21,6 +21,10 @@ public class Interactable : MonoBehaviour
     public float HoldDuration => holdDuration;
     public KeyCode InteractionKey => interactionKey;
 
+    public void SetActionText(string text) {
+        actionText = text;
+    }
+
     public bool CanInteract() {
         return enabled && gameObject.activeInHierarchy;
     }

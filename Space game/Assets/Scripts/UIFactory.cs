@@ -79,7 +79,13 @@ public static class UIFactory
         var button = background.gameObject.AddComponent<Button>();
         button.targetGraphic = background;
         button.navigation = new Navigation { mode = Navigation.Mode.None };
-        button.onClick.AddListener(() => AudioManager.Play(Sfx.UIClick));
+        button.onClick.AddListener(() =>
+        {
+            AudioManager.Play(Sfx.UIClick);
+            // Don't keep the button selected, or Space/Enter would press it again.
+            if (UnityEngine.EventSystems.EventSystem.current != null)
+                UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
+        });
         button.onClick.AddListener(onClick);
         background.gameObject.AddComponent<UIButtonSounds>();
 
@@ -266,7 +272,7 @@ public static class UIFactory
     }
 
     // Anti-aliased white circle, generated once, used for slider handles.
-    private static Sprite GetCircleSprite()
+    public static Sprite GetCircleSprite()
     {
         if (circleSprite != null)
             return circleSprite;

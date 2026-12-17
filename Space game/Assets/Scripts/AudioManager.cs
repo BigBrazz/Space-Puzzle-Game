@@ -18,7 +18,13 @@ public enum Sfx
     UIClick,
     GameOver,
     Victory,
-    CreatureAlert
+    CreatureAlert,
+    PuzzleTone,
+    TaskComplete,
+    PartInstall,
+    Laser,
+    Explosion,
+    ShipLaunch
 }
 
 public enum Music
@@ -78,16 +84,16 @@ public class AudioManager : MonoBehaviour
 
     // ---------------------------------------------------------------- Public API
 
-    public static void Play(Sfx sfx, float volume = 1f, float cooldown = 0f)
+    public static void Play(Sfx sfx, float volume = 1f, float cooldown = 0f, float pitch = 1f)
     {
         if (Instance != null)
-            Instance.PlaySfx(sfx, volume, cooldown, null);
+            Instance.PlaySfx(sfx, volume, cooldown, pitch, null);
     }
 
     public static void PlayAt(Sfx sfx, Vector3 position, float volume = 1f, float cooldown = 0f)
     {
         if (Instance != null)
-            Instance.PlaySfx(sfx, volume, cooldown, position);
+            Instance.PlaySfx(sfx, volume, cooldown, 1f, position);
     }
 
     public static void PlayMusic(Music music)
@@ -179,7 +185,7 @@ public class AudioManager : MonoBehaviour
             sfxClips[pair.Key] = pair.Value.ToArray();
     }
 
-    private void PlaySfx(Sfx sfx, float volume, float cooldown, Vector3? position)
+    private void PlaySfx(Sfx sfx, float volume, float cooldown, float pitch, Vector3? position)
     {
         if (!GameSettings.SfxOn || GameSettings.SfxVolume <= 0f)
             return;
@@ -196,7 +202,7 @@ public class AudioManager : MonoBehaviour
 
         voice.clip = options[Random.Range(0, options.Length)];
         voice.volume = volume * GameSettings.SfxVolume;
-        voice.pitch = HasPitchVariation(sfx) ? Random.Range(0.92f, 1.08f) : 1f;
+        voice.pitch = pitch * (HasPitchVariation(sfx) ? Random.Range(0.92f, 1.08f) : 1f);
         voice.spatialBlend = position.HasValue ? 1f : 0f;
         if (position.HasValue)
             voice.transform.position = position.Value;

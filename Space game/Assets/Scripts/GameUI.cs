@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -5,7 +6,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Builds and runs all of the game's screens: start menu, HUD, pause, controls and the end screens.
+// Builds and runs all of the game's screens: start menu, HUD, pause, controls, repair puzzles and the end screens.
 // It also owns the game state, so time scale and the cursor are only ever changed here.
 public class GameUI : MonoBehaviour
 {
@@ -14,6 +15,7 @@ public class GameUI : MonoBehaviour
         Menu,
         Playing,
         Paused,
+        Puzzle,
         Ended
     }
 
@@ -84,6 +86,9 @@ public class GameUI : MonoBehaviour
     private TMP_Text endMessage;
     private TMP_Text endStats;
 
+    private GameObject puzzleScreen;
+    private Action pendingPuzzleReward;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -143,9 +148,19 @@ public class GameUI : MonoBehaviour
     }
 
     // Short messages from the world, e.g. "Bridge repaired!", shown in the same banner without the "Entering" header.
-    public void ShowNotice(string message)
+    public void ShowNotice(string message, string header = "")
     {
-        ShowBanner("", message);
+        ShowBanner(header, message);
+    }
+
+    // Opens a repair puzzle over the game. onSolved runs once the puzzle is completed and closed.
+    public void OpenPuzzle(PuzzleType type, string context, Action onSolved)
+    {
+        if (state != State.Playing)
+            return;
+
+        BuildPuzzleScreen(type, context, onSolved);
+        SetState(State.Puzzle);
     }
 
     public void ShowGameOver(string reason)
@@ -180,11 +195,17 @@ public class GameUI : MonoBehaviour
         Cursor.lockState = playing ? CursorLockMode.Locked : CursorLockMode.None;
         Cursor.visible = !playing;
 
-        hud.SetActive(next == State.Playing || next == State.Paused);
+        hud.SetActive(next == State.Playing || next == State.Paused || next == State.Puzzle);
         startMenu.SetActive(next == State.Menu);
         pauseMenu.SetActive(next == State.Paused);
         endScreen.SetActive(next == State.Ended);
         CloseSubScreen();
+
+        if (next != State.Puzzle && puzzleScreen != null)
+        {
+            Destroy(puzzleScreen);
+            puzzleScreen = null;
+        }
 
         AudioManager.SetMusicDucked(next == State.Paused);
 
@@ -233,6 +254,33 @@ public class GameUI : MonoBehaviour
             Pause();
         else if (state == State.Paused)
             Resume();
+        else if (state == State.Puzzle)
+            ClosePuzzle();
+    }
+
+    private void ClosePuzzle()
+    {
+        if (state != State.Puzzle)
+            return;
+
+        SetState(State.Playing);
+
+        Action reward = pendingPuzzleReward;
+        pendingPuzzleReward = null;
+        reward?.Invoke();
+    }
+
+    private IEnumerator FinishPuzzle(GameObject screen, TMP_Text status)
+    {
+        AudioManager.Play(Sfx.TaskComplete);
+        status.text = "TASK COMPLETE";
+        status.color = UIFactory.AccentColor;
+
+        yield return new WaitForSecondsRealtime(1f);
+
+        // The player may have already closed it with Escape, which hands out the reward itself.
+        if (puzzleScreen == screen)
+            ClosePuzzle();
     }
 
     // Controls and Options open on top of the start or pause menu, which hides until they close.
@@ -379,6 +427,17 @@ public class GameUI : MonoBehaviour
         int collected = SpaceShipParts.partsCollected;
         int total = SpaceShipParts.totalParts;
 
+        ShipRepair ship = ShipRepair.Instance;
+        if (ship != null)
+        {
+            bool readyToInstall = ship.PartsReadyToInstall > 0;
+            objectiveText.text = ship.AllInstalled ? "Escape the planet"
+                : readyToInstall ? "Repair the ship's systems"
+                : "Collect the spaceship parts";
+            objectiveProgress.text = "Found " + collected + " / " + total + "     Repaired " + ship.InstalledCount + " / " + ship.TotalSystems;
+            return;
+        }
+
         if (collected < total)
         {
             objectiveText.text = "Collect the spaceship parts";
@@ -447,7 +506,7 @@ public class GameUI : MonoBehaviour
         canvasObject.AddComponent<GraphicRaycaster>();
         root = canvasObject.transform;
 
-        if (FindObjectOfType<EventSystem>() == null)
+        if (FindFirstObjectByType<EventSystem>() == null)
             new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
 
         BuildHud();
@@ -456,6 +515,39 @@ public class GameUI : MonoBehaviour
         BuildControlsScreen();
         BuildOptionsScreen();
         BuildEndScreen();
+    }
+
+    private void BuildPuzzleScreen(PuzzleType type, string context, Action onSolved)
+    {
+        puzzleScreen = CreateScreen("Puzzle", dimBackground: true);
+        puzzleScreen.SetActive(true);
+        RectTransform card = UIFactory.CreateCard("Card", puzzleScreen.transform, 800f, 36);
+
+        UIFactory.CreateText("Context", card, context, 15f, UIFactory.AccentColor, TextAlignmentOptions.Center, FontStyles.Bold, 6f);
+        TMP_Text title = UIFactory.CreateText("Title", card, "", 42f, UIFactory.TextColor, TextAlignmentOptions.Center, FontStyles.Bold, 12f);
+        TMP_Text instructions = UIFactory.CreateText("Instructions", card, "", 19f, UIFactory.MutedColor, TextAlignmentOptions.Center);
+
+        Image area = UIFactory.CreateImage("Play Area", card, new Color(0.01f, 0.02f, 0.035f, 0.95f));
+        area.raycastTarget = true;
+        UIFactory.SetHeight(area, 400f);
+        area.gameObject.AddComponent<RectMask2D>();
+
+        TMP_Text status = UIFactory.CreateText("Status", card, "", 20f, UIFactory.TextColor, TextAlignmentOptions.Center, FontStyles.Bold, 4f);
+        UIFactory.CreateButton(card, "Close  (Esc)", ClosePuzzle);
+
+        // The play area needs its final size before the puzzle lays itself out.
+        LayoutRebuilder.ForceRebuildLayoutImmediate(card);
+
+        ShipPuzzle puzzle = ShipPuzzle.Create(type, area.gameObject);
+        title.text = puzzle.Title;
+        instructions.text = puzzle.Instructions;
+        puzzle.StatusChanged += text => status.text = text;
+        puzzle.Solved += () =>
+        {
+            pendingPuzzleReward = onSolved;
+            StartCoroutine(FinishPuzzle(puzzleScreen, status));
+        };
+        puzzle.Begin(area.rectTransform);
     }
 
     private GameObject CreateScreen(string name, bool dimBackground)
@@ -475,16 +567,21 @@ public class GameUI : MonoBehaviour
     {
         hud = UIFactory.Stretch(UIFactory.CreateRect("HUD", root)).gameObject;
 
-        // Objective, top left
-        Image objectiveCard = UIFactory.CreateImage("Objective", hud.transform, UIFactory.PanelColor);
-        RectTransform objectiveRect = UIFactory.Place(objectiveCard.rectTransform, new Vector2(0f, 1f), new Vector2(40f, -40f), new Vector2(420f, 0f));
+        // Objective with the inventory under it, top left
+        RectTransform leftColumn = UIFactory.Place(UIFactory.CreateRect("Left Column", hud.transform), new Vector2(0f, 1f), new Vector2(40f, -40f), new Vector2(420f, 0f));
+        UIFactory.AddColumn(leftColumn.gameObject, 14f, new RectOffset(0, 0, 0, 0), TextAnchor.UpperLeft);
+        leftColumn.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        Image objectiveCard = UIFactory.CreateImage("Objective", leftColumn, UIFactory.PanelColor);
+        RectTransform objectiveRect = objectiveCard.rectTransform;
         UIFactory.AddColumn(objectiveCard.gameObject, 4f, new RectOffset(26, 22, 18, 18), TextAnchor.UpperLeft);
-        objectiveCard.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         UIFactory.AddAccentStrip(objectiveRect, top: false);
 
         UIFactory.CreateText("Header", objectiveRect, "OBJECTIVE", 16f, UIFactory.AccentColor, style: FontStyles.Bold, spacing: 8f);
         objectiveText = UIFactory.CreateText("Task", objectiveRect, "", 26f, UIFactory.TextColor);
         objectiveProgress = UIFactory.CreateText("Progress", objectiveRect, "", 19f, UIFactory.MutedColor);
+
+        gameObject.AddComponent<InventoryHud>().Build(leftColumn, hud.transform);
 
         // Oxygen, top right
         Image oxygenCard = UIFactory.CreateImage("Oxygen", hud.transform, UIFactory.PanelColor);
